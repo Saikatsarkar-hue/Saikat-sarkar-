@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ani / Mumma Birthday Surprise</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      overflow: hidden;
+      background: #000;
+      color: white;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.5)), url('1000215392.jpg');
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.9);
+      z-index: -5;
+      animation: zoomBg 18s infinite alternate ease-in-out;
+    }
+
+    @keyframes zoomBg {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.06), rgba(0,0,0,0.7));
+      z-index: -4;
+    }
+
+    .lotus, .heart {
+      position: fixed;
+      bottom: -50px;
+      opacity: 0.8;
+      animation: floatUp linear infinite;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .lotus {
+      color: #ff9ecb;
+      font-size: 22px;
+    }
+
+    .heart {
+      color: #ff4d88;
+      font-size: 18px;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+      }
+      20% { opacity: 1; }
+      100% {
+        transform: translateY(-120vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+      text-align: center;
+      opacity: 0;
+      transform: scale(1.08);
+      transition: all 1s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .page.active {
+      opacity: 1;
+      transform: scale(1);
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      margin-bottom: 18px;
+      color: #ffe066;
+      text-shadow: 0 0 18px rgba(255,255,255,0.7);
+      animation: glow 2s infinite alternate;
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 4vw, 2.5rem);
+      color: #fff;
+      margin-bottom: 15px;
+    }
+
+    p {
+      max-width: 850px;
+      line-height: 1.8;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: #f8f8f8;
+      margin-bottom: 25px;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 8px #fff; }
+      to { text-shadow: 0 0 30px #ffdd57; }
+    }
+
+    button, .upload-label {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 40px;
+      background: linear-gradient(45deg, #ff4d88, #ffcc00);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(255,255,255,0.25);
+      transition: 0.3s ease;
+      margin-top: 10px;
+    }
+
+    button:hover, .upload-label:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 25px rgba(255,255,255,0.4);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .photo-preview {
+      width: min(260px, 80vw);
+      height: min(260px, 80vw);
+      border-radius: 25px;
+      overflow: hidden;
+      border: 4px solid rgba(255,255,255,0.6);
+      box-shadow: 0 0 25px rgba(255,255,255,0.35);
+      margin: 20px auto;
+      animation: floatCard 3s infinite ease-in-out;
+    }
+
+    .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes floatCard {
+      0%,100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .bhoom {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0.95), rgba(255,255,255,0));
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bhoom.show {
+      animation: bhoomEffect 1.2s ease forwards;
+    }
+
+    @keyframes bhoomEffect {
+      0% {
+        transform: scale(0);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(3);
+        opacity: 0;
+      }
+    }
+
+    .cake {
+      font-size: 5rem;
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .final-text {
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      font-weight: bold;
+      color: #fff;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      animation: sparkle 2s linear infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes sparkle {
+      from { transform: translateY(0); opacity: 0; }
+      to { transform: translateY(-100px); opacity: 1; }
+    }
+
+    .music-note {
+      font-size: 1.4rem;
+      animation: floating 2s infinite ease-in-out;
+    }
+
+    @keyframes floating {
+      0%,100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .counter {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #ffdd57;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 768px) {
+      .page {
+        padding: 20px;
+      }
+
+      p {
+        line-height: 1.6;
+      }
+
+      button {
+        width: 90%;
+        max-width: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="overlay"></div>
+  <div class="bhoom" id="bhoom"></div>
+
+  <div class="container">
+
+    <section class="page active">
+      <h1>✨ Welcome Ani / Mumma ✨</h1>
+      <p>A magical birthday surprise full of lotus flowers, hearts, memories and endless love is waiting for you.</p>
+      <button onclick="nextPage()">Start Surprise</button>
+    </section>
+
+    <section class="page">
+      <h2>🌸 The Most Beautiful Smile 🌸</h2>
+      <p>Your smile lights up every dark moment like sunshine after rain.</p>
+      <button onclick="nextPage()">Continue</button>
+    </section>
+
+    <section class="page">
+      <div class="cake">🎂</div>
+      <h2>Happy Birthday My Love</h2>
+      <p>Every heartbeat whispers your name and every moment becomes special with you.</p>
+      <button onclick="nextPage()">Next Memory</button>
+    </section>
+
+    <section class="page">
+      <h2>💖 Floating Hearts For You 💖</h2>
+      <p>You are the reason behind my happiness, peace and sweetest dreams.</p>
+      <button onclick="nextPage()">More Surprise</button>
+    </section>
+
+    <section class="page">
+      <h2>🌼 Upload Your Favorite Photo 🌼</h2>
+      <p>Choose any photo to unlock a special surprise effect.</p>
+      <label class="upload-label">
+        Upload Image
+        <input type="file" id="imageInput" class="hidden" accept="image/*">
+      </label>
+      <div class="photo-preview hidden" id="previewBox">
+        <img id="previewImage" src="" alt="Preview">
+      </div>
+      <button onclick="nextPage()">Continue Surprise</button>
+    </section>
+
+    <section class="page">
+      <h2>✨ Your Beauty Is Magical ✨</h2>
+      <p>Even stars look tiny compared to your glow.</p>
+      <button onclick="nextPage()">Next</button>
+    </section>
+
+    <section class="page">
+      <h2>🌙 Late Night Thoughts 🌙</h2>
+      <p>No matter where life goes, I always want you beside me.</p>
+      <button onclick="nextPage()">Next</button>
+    </section>
+
+    <section class="page">
+      <h2>🌺 Lotus Blooming Love 🌺</h2>
+      <p>Like lotus flowers blooming in calm water, your love brings peace to my heart.</p>
+      <button onclick="nextPage()">Next Page</button>
+    </section>
+
+    <section class="page">
+      <h2>🎶 Love Music 🎶</h2>
+      <div class="music-note">🎵 🎶 🎵</div>
+      <p>Every song reminds me of your beautiful presence.</p>
+      <button onclick="nextPage()">Continue</button>
+    </section>
+
+    <section class="page">
+      <h2>💞 Endless Care 💞</h2>
+      <p>You are not just special, you are home, comfort and happiness together.</p>
+      <button onclick="nextPage()">Continue</button>
+    </section>
+
+    <section class="page">
+      <h2>🌟 You Deserve The World 🌟</h2>
+      <p>May your life always stay colorful, peaceful and full of dreams.</p>
+      <button onclick="nextPage()">Next</button>
+    </section>
+
+    <section class="page">
+      <div class="counter" id="countdown">3</div>
+      <h2>Big Birthday Blast Coming...</h2>
+      <button onclick="startBlast()">Tap For Bhoom Effect</button>
+    </section>
+
+    <section class="page">
+      <h2>💥 SURPRIIIISE 💥</h2>
+      <p>May every wish of yours come true this year.</p>
+      <button onclick="nextPage()">One More</button>
+    </section>
+
+    <section class="page">
+      <h2>❤️ Forever Together ❤️</h2>
+      <p>You are the best chapter of my life and always will be.</p>
+      <button onclick="nextPage()">Final Surprise</button>
+    </section>
+
+    <section class="page">
+      <div class="final-text">🎉 Happy Birthday Ani / Mumma 🎉</div>
+      <p>I love you endlessly. Stay happy, smiling and shining forever. 🌸</p>
+      <button onclick="restartShow()">Replay Surprise</button>
+    </section>
+
+  </div>
+
+  <script>
+    const pages = document.querySelectorAll('.page');
+    let currentPage = 0;
+
+    function nextPage() {
+      pages[currentPage].classList.remove('active');
+      currentPage = (currentPage + 1) % pages.length;
+      pages[currentPage].classList.add('active');
+      triggerMiniSparkles();
+    }
+
+    function restartShow() {
+      pages[currentPage].classList.remove('active');
+      currentPage = 0;
+      pages[currentPage].classList.add('active');
+    }
+
+    function createFloatingItems() {
+      for(let i = 0; i < 20; i++) {
+        const lotus = document.createElement('div');
+        lotus.classList.add('lotus');
+        lotus.innerHTML = '🌸';
+        lotus.style.left = Math.random() * 100 + 'vw';
+        lotus.style.animationDuration = (8 + Math.random() * 10) + 's';
+        lotus.style.fontSize = (20 + Math.random() * 20) + 'px';
+        document.body.appendChild(lotus);
+
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.innerHTML = '❤';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (7 + Math.random() * 8) + 's';
+        document.body.appendChild(heart);
+      }
+    }
+
+    createFloatingItems();
+
+    function triggerMiniSparkles() {
+      for(let i = 0; i < 18; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.classList.add('sparkle');
+        sparkle.style.left = Math.random() * window.innerWidth + 'px';
+        sparkle.style.top = Math.random() * window.innerHeight + 'px';
+        sparkle.style.animationDuration = (1 + Math.random() * 2) + 's';
+        document.body.appendChild(sparkle);
+
+        setTimeout(() => {
+          sparkle.remove();
+        }, 2000);
+      }
+    }
+
+    const imageInput = document.getElementById('imageInput');
+    const previewBox = document.getElementById('previewBox');
+    const previewImage = document.getElementById('previewImage');
+
+    imageInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if(file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          previewImage.src = event.target.result;
+          previewBox.classList.remove('hidden');
+          specialUploadEffect();
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function specialUploadEffect() {
+      const bhoom = document.getElementById('bhoom');
+      bhoom.classList.add('show');
+
+      setTimeout(() => {
+        bhoom.classList.remove('show');
+      }, 1200);
+
+      for(let i = 0; i < 50; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.innerHTML = '💖';
+        sparkle.style.position = 'fixed';
+        sparkle.style.left = Math.random() * 100 + 'vw';
+        sparkle.style.top = Math.random() * 100 + 'vh';
+        sparkle.style.fontSize = (12 + Math.random() * 24) + 'px';
+        sparkle.style.animation = 'floating 2s ease-in-out infinite';
+        document.body.appendChild(sparkle);
+
+        setTimeout(() => sparkle.remove(), 2500);
+      }
+    }
+
+    function startBlast() {
+      let count = 3;
+      const counter = document.getElementById('countdown');
+      const interval = setInterval(() => {
+        count--;
+        if(count > 0) {
+          counter.innerText = count;
+        } else {
+          counter.innerText = '💥';
+          clearInterval(interval);
+          const bhoom = document.getElementById('bhoom');
+          bhoom.classList.add('show');
+
+          setTimeout(() => {
+            bhoom.classList.remove('show');
+            nextPage();
+          }, 1200);
+        }
+      }, 1000);
+    }
+
+    document.addEventListener('click', () => {
+      triggerMiniSparkles();
+    });
+  </script>
+</body>
+</html>
